@@ -46,7 +46,7 @@ def links(b, sets, nation, heroes_box, maps_box, hist_box, extra=None):
     elif b == 'caen':
         out.append({'id': 'cards', 'label': 'Cards', 'href': 'cards.html?b=caen&s=cw', 'count': plural(len([e for e in cards_caen['entries'] if e['nation'] == 'cw']), 'card'), 'text': 'The Commonwealth Battle Event deck and the Eileen Nearne special card.'})
     else:
-        out.append({'id': 'cards', 'label': 'Cards', 'href': None, 'count': 'not archived yet', 'text': 'The Battle Event cards for this box are not in the files yet.'})
+        out.append({'id': 'cards', 'label': 'Cards', 'href': 'cards.html?b=bro', 'count': 'uses the Big Red One decks', 'text': 'This box has no cards of its own. Play it with the Big Red One Battle Event decks.'})
     out.append({'id': 'tokens', 'label': 'Tokens', 'href': 'tokens.html?b=' + b, 'count': plural(len(toks[b]['entries']), 'marker'), 'text': 'The markers and what each one does.'})
     out.append({'id': 'icons', 'label': 'Icons', 'href': 'icons.html?b=' + b, 'count': plural(len(icons[b]['entries']), 'entry', 'entries') if b in icons else '', 'text': 'The icon glossary.'})
     out.append({'id': 'maps', 'label': 'Maps', 'href': 'maps.html?b=' + maps_box, 'count': plural(len(maps[maps_box]['pieces']), 'piece'), 'text': 'Boards and terrain pieces, and a map maker.'})

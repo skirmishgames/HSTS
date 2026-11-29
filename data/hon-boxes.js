@@ -219,9 +219,9 @@ window.HTS_BOXES = {
     {
      "id": "cards",
      "label": "Cards",
-     "href": null,
-     "count": "not archived yet",
-     "text": "The Battle Event cards for this box are not in the files yet."
+     "href": "cards.html?b=bro",
+     "count": "uses the Big Red One decks",
+     "text": "This box has no cards of its own. Play it with the Big Red One Battle Event decks."
     },
     {
      "id": "tokens",

@@ -763,7 +763,7 @@ function ok(c, m) { if (!c) { console.error('FAIL: ' + m); process.exitCode = 1;
   ok(wserrs.length === 0, 'war stories: no console errors ' + wserrs.join('|'));
   await wsp.close();
   await hm.goto(base + 'box.html?b=omaha'); await hm.waitForTimeout(200);
-  ok(await hm.locator('#boxLinks .off').count() === 1, 'box omaha: Cards shown as not archived yet');
+  ok(await hm.locator('#boxLinks .off').count() === 0 && await hm.locator('#boxLinks a[href="cards.html?b=bro"]').count() === 1, 'box omaha: Cards points to the Big Red One decks');
   ok(hmerrs.length === 0, 'landing and box pages: no console errors ' + hmerrs.join('|'));
   // Heroes of Stalingrad army builder and unit index
   {
