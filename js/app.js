@@ -635,7 +635,7 @@
       try { applySnapshot(decode(location.hash.slice(3))); persist(); history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore bad link */ }
     } else deepLink();
     var f = document.querySelector('.foot');
-    if (f) f.insertAdjacentHTML('beforeend', '<p>Corrections and feedback: <a href="mailto:games@staroversky.com">games@staroversky.com</a></p>');
+    if (f) f.insertAdjacentHTML('beforeend', '<p>Corrections and feedback: <a href="mailto:skirmishgames.app@gmail.com">skirmishgames.app@gmail.com</a></p>');
     bind();
     renderAll();
   }
