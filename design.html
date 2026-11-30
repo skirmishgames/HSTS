@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en-CA" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heroes System Tactical Scale scenario designer</title>
+<meta name="description" content="Design your own Heroes of Normandie scenario: map, deployment zones, objectives, forces from the army builder, special rules and victory. Save it, share the file, and send it in for the fan made scenarios.">
+<link rel="stylesheet" href="css/style.css?v=hts-v44">
+</head>
+<body class="upage dpage" data-step="details" data-tab="map">
+<header class="top">
+  <div class="brand">
+    <h1>Heroes System Tactical Scale</h1>
+    <p class="sub">Scenario designer</p><span id="subtitle" hidden></span>
+  </div>
+  <div class="top-actions">
+    <a class="btn ghost" href="index.html">Home</a>
+    <a class="btn ghost" href="builder.html">Army builder</a>
+    <a class="btn ghost" href="units.html">Unit index</a>
+    <a class="btn ghost" href="rules.html">Rules</a>
+    <a class="btn ghost" href="scenarios.html">Scenarios</a>
+    <a class="btn ghost" href="design.html">Scenario designer</a>
+    <a class="btn ghost" href="tokens.html">Tokens</a>
+    <a class="btn ghost" href="icons.html">Icons</a>
+    <a class="btn ghost" href="heroes.html">Heroes</a>
+    <a class="btn ghost" href="cards.html">Cards</a>
+    <a class="btn ghost" href="maps.html">Maps</a>
+    <a class="btn ghost" href="expansions.html">Archive</a>
+    <a class="btn ghost" href="history.html">History</a>
+    <a class="btn ghost" href="films.html">Films and TV</a>
+    <a class="btn ghost" href="guides.html">Guides</a>
+    <a class="btn ghost" href="search.html">Search</a>
+    <button id="btnTheme" class="ghost" type="button" aria-label="Switch light or dark mode">Dark</button>
+  </div>
+</header>
+
+<section class="dhead">
+  <div class="dtitle">
+    <h2 id="dName">Untitled scenario</h2>
+    <p class="mhelp" id="dStatus">Saved on this device as you work.</p>
+  </div>
+  <div class="dfile">
+    <button id="dSave" type="button">Save a copy</button>
+    <button id="dExport" class="ghost" type="button">Export file</button>
+    <label class="btn ghost" for="dImport">Import file</label>
+    <input id="dImport" type="file" accept=".json,application/json" hidden>
+    <button id="dNew" class="ghost danger" type="button">New scenario</button>
+  </div>
+</section>
+<div id="dSaved" class="saved dsaved" aria-label="Saved scenarios"></div>
+
+<nav class="dsteps" role="tablist" aria-label="Designer steps">
+  <button type="button" role="tab" data-step-go="details">1. Details</button>
+  <button type="button" role="tab" data-step-go="map">2. Map</button>
+  <button type="button" role="tab" data-step-go="forces">3. Forces</button>
+  <button type="button" role="tab" data-step-go="rules">4. Rules and victory</button>
+  <button type="button" role="tab" data-step-go="preview">5. Preview</button>
+  <button type="button" role="tab" data-step-go="submit">6. Send it in</button>
+</nav>
+
+<!-- 1. Details -->
+<section class="dstep pane" data-step-id="details" aria-label="Details">
+  <div class="dgrid">
+    <div class="field grow"><label class="label" for="fTitle">Scenario title</label>
+      <input id="fTitle" type="text" maxlength="80" placeholder="For example: The bridge at Douve" data-f="title"></div>
+    <div class="field"><label class="label" for="fBy">Author (as you want to be credited)</label>
+      <input id="fBy" type="text" maxlength="60" placeholder="Your name or forum name" data-f="by"></div>
+    <div class="field"><label class="label" for="fType">Scenario type</label>
+      <select id="fType" data-f="type">
+        <option>Small armies</option><option>Large armies</option><option>Very large armies</option><option>Skirmish</option><option>Campaign scenario</option><option>Tournament</option>
+      </select></div>
+    <div class="field"><label class="label" for="fEd">Rules</label>
+      <select id="fEd" data-f="ed"><option value="V2">Big Red One (V2) rules</option><option value="V1">First edition (V1) rules</option><option value="HoS">Heroes of Stalingrad rules</option></select></div>
+    <div class="field"><label class="label" for="fTurns">Number of turns</label>
+      <input id="fTurns" type="text" maxlength="40" placeholder="8, or 6 plus a die roll" data-f="turns"></div>
+    <div class="field"><label class="label" for="fDate">Historical date and place (optional)</label>
+      <input id="fDate" type="text" maxlength="80" placeholder="June 1944, Carentan" data-f="when"></div>
+  </div>
+  <div class="field"><label class="label" for="fSummary">Short summary for the scenarios list</label>
+    <textarea id="fSummary" rows="3" maxlength="600" placeholder="Two or three sentences: who fights, where, and what each side has to do." data-f="summary"></textarea></div>
+  <fieldset class="dprod">
+    <legend class="label">Products needed</legend>
+    <p class="mhelp">Boxes used by your map are ticked for you. Tick the ones your armies need too.</p>
+    <div id="fProducts" class="dchecks"></div>
+    <div class="field"><label class="label" for="fReq">Other requirements</label>
+      <input id="fReq" type="text" maxlength="200" placeholder="First edition sets, promo tiles, tokens or markers you need" data-f="req"></div>
+  </fieldset>
+  <p class="dnext"><button type="button" data-step-go="map">Next: the map</button></p>
+</section>
+
+<!-- 2. Map -->
+<section class="dstep dmapstep" data-step-id="map" aria-label="Map">
+  <section class="setup" aria-label="Game box">
+    <div class="field grow">
+      <span class="label">Terrain from</span>
+      <div id="boxes" class="chips" role="group" aria-label="Game box"></div>
+    </div>
+    <div class="field"><label class="label" for="dUseMap">Start from a saved map</label>
+      <select id="dUseMap"><option value="">Maps saved in the map maker</option></select></div>
+  </section>
+
+  <div class="mtabs" role="group" aria-label="Show">
+    <button type="button" data-tab="pieces">Pieces</button>
+    <button type="button" data-tab="map">Map</button>
+  </div>
+
+  <div class="mlayout">
+    <aside class="mpal pane" aria-label="Terrain pieces">
+      <div class="pane-head"><h2 id="palTitle">Pieces</h2></div>
+      <p class="mhelp" id="palDesc"></p>
+      <div class="field"><label class="label" for="q">Search the pieces</label>
+        <input id="q" type="search" placeholder="Try: road, river, house, bridge" autocomplete="off"></div>
+      <span class="label">Piece type</span>
+      <div id="groups" class="chips mgroups" role="group" aria-label="Piece type"></div>
+      <div id="ownnote"></div>
+      <p id="stat" class="ustat" aria-live="polite"></p>
+      <div id="pieces" class="mgrid"></div>
+    </aside>
+
+    <section class="mwork pane" aria-label="Map">
+      <div class="mrow">
+        <div class="field"><label class="label" for="msize">Map size</label>
+          <select id="msize"></select></div>
+        <div class="field msq"><span class="label">Squares wide and high</span>
+          <div class="limit-row"><input id="mcols" type="number" min="2" max="42" inputmode="numeric" aria-label="Squares wide"><input id="mrows" type="number" min="2" max="42" inputmode="numeric" aria-label="Squares high"></div></div>
+        <div class="field"><span class="label">Edit</span>
+          <div class="seg" role="group" aria-label="What to edit">
+            <button type="button" data-layer="terrain" class="on">Terrain</button>
+            <button type="button" data-layer="marks">Zones and objectives</button>
+          </div></div>
+      </div>
+      <input id="mname" type="hidden">
+
+      <div class="mbar" role="toolbar" aria-label="Map tools">
+        <div class="mgroup">
+          <button id="bUndo" class="ghost" type="button">Undo</button>
+          <button id="bRedo" class="ghost" type="button">Redo</button>
+        </div>
+        <div class="mgroup" id="selTools" aria-label="Selected piece">
+          <button data-act="rl" class="ghost" type="button">Rotate left</button>
+          <button data-act="rr" class="ghost" type="button">Rotate right</button>
+          <button data-act="flip" class="ghost" type="button">Flip side</button>
+          <button data-act="dup" class="ghost" type="button">Duplicate</button>
+          <button data-act="front" class="ghost" type="button">To front</button>
+          <button data-act="back" class="ghost" type="button">To back</button>
+          <button data-act="del" class="ghost danger" type="button">Remove</button>
+        </div>
+        <div class="mgroup mview">
+          <label class="mlab">Snap
+            <select id="msnap"><option value="1">Whole square</option><option value="0.5" selected>Half square</option><option value="0">Off</option></select></label>
+          <label class="mlab"><input id="mgridchk" type="checkbox" checked> Grid</label>
+          <button id="zOut" class="ghost" type="button" aria-label="Zoom out">-</button>
+          <input id="mzoom" type="range" min="15" max="120" step="5" value="45" aria-label="Zoom">
+          <button id="zIn" class="ghost" type="button" aria-label="Zoom in">+</button>
+          <button id="zFit" class="ghost" type="button">Fit</button>
+        </div>
+      </div>
+
+      <div id="dMarkTools" class="dmarktools" hidden>
+        <div class="mgroup">
+          <span class="label">Add a deployment zone</span>
+          <button type="button" class="ghost dzbtn" data-zone="blue"><span class="dsw" style="background:#2f6fd1"></span>Blue</button>
+          <button type="button" class="ghost dzbtn" data-zone="red"><span class="dsw" style="background:#c8322b"></span>Red</button>
+          <button type="button" class="ghost dzbtn" data-zone="green"><span class="dsw" style="background:#2e8b3e"></span>Green</button>
+          <button type="button" class="ghost dzbtn" data-zone="yellow"><span class="dsw" style="background:#e2b714"></span>Yellow</button>
+          <button type="button" class="ghost dzbtn" data-zone="purple"><span class="dsw" style="background:#7d4cc2"></span>Purple</button>
+        </div>
+        <div class="mgroup">
+          <span class="label">Add a marker</span>
+          <button type="button" class="ghost" data-mark="obj">Objective</button>
+          <button type="button" class="ghost" data-mark="entry">Entry point</button>
+          <button type="button" class="ghost" data-mark="note">Numbered note</button>
+        </div>
+        <p class="mhelp">Drag a zone or marker to move it. Drag the corner of a zone to resize it. Name them below, for example "German deployment" or "Bridge objective".</p>
+        <div id="dMarks" class="dmarks"></div>
+      </div>
+
+      <p id="mnote" class="mnote" aria-live="polite"></p>
+      <div id="stage" class="mstage" tabindex="-1"><div id="plane" class="mplane"></div></div>
+      <div id="mwarn" class="warnings" aria-live="polite"></div>
+
+      <div class="mrow mfoot">
+        <div class="actions">
+          <button id="bPng" class="ghost" type="button">Download map picture</button>
+          <button id="bNew" class="ghost danger" type="button">Clear terrain</button>
+          <button id="bSave" type="button" hidden>Save map</button>
+          <button id="bShare" class="ghost" type="button" hidden>Share link</button>
+          <button id="bPrint" class="ghost" type="button" hidden>Print</button>
+        </div>
+      </div>
+      <div id="sharebox" class="msharebox" hidden><input id="shareurl" type="text" readonly aria-label="Link"></div>
+      <div id="saved" hidden></div>
+      <p class="mhelp">Drag a piece to move it. Click a piece to select it, then use the buttons or the keys: arrows move, R rotates, F flips, D duplicates, Delete removes, Ctrl+Z undoes.</p>
+      <p class="dnext"><button type="button" data-step-go="forces">Next: the forces</button></p>
+    </section>
+  </div>
+</section>
+
+<!-- 3. Forces -->
+<section class="dstep pane" data-step-id="forces" aria-label="Forces">
+  <p class="mhelp">One card per side. Attach an army you saved in the <a href="builder.html">army builder</a>, or paste a builder link, so players can open it with one click. Describe anything the builder cannot show: heroes, cards drawn, reinforcements.</p>
+  <div id="dForces" class="dforces"></div>
+  <p><button id="dAddSide" class="ghost" type="button">Add a side</button></p>
+  <p class="dnext"><button type="button" data-step-go="rules">Next: rules and victory</button></p>
+</section>
+
+<!-- 4. Rules -->
+<section class="dstep pane" data-step-id="rules" aria-label="Rules and victory">
+  <p class="mhelp">Plain text. Leave a blank line between paragraphs. Start a line with "- " for a bullet, "1. " for a numbered step, or "## " for a small heading. Put **two stars** around words for bold.</p>
+  <div class="field"><label class="label" for="fBg">Background</label>
+    <textarea id="fBg" rows="5" data-f="bg" placeholder="The story: what happened and why the fight matters."></textarea></div>
+  <div class="field"><label class="label" for="fSetup">Map and set-up</label>
+    <textarea id="fSetup" rows="4" data-f="setup" placeholder="Terrain notes, starting markers, anything placed before the game."></textarea></div>
+  <div class="field"><label class="label" for="fDeploy">Deployment</label>
+    <textarea id="fDeploy" rows="4" data-f="deploy" placeholder="Who deploys first, in which zone, and what arrives later."></textarea></div>
+  <div class="field"><label class="label" for="fRules">Special rules</label>
+    <textarea id="fRules" rows="6" data-f="rules" placeholder="Cards drawn, cards removed, weather, special units, anything that changes the normal rules."></textarea></div>
+  <div class="field"><label class="label" for="fWin">Objectives and victory</label>
+    <textarea id="fWin" rows="5" data-f="win" placeholder="How each side wins, and when the game ends."></textarea></div>
+  <div class="field"><label class="label" for="fNotes">Designer notes (optional)</label>
+    <textarea id="fNotes" rows="3" data-f="notes" placeholder="Playtest notes, balance tips, variants."></textarea></div>
+  <p class="dnext"><button type="button" data-step-go="preview">Next: preview</button></p>
+</section>
+
+<!-- 5. Preview -->
+<section class="dstep" data-step-id="preview" aria-label="Preview">
+  <div class="dprevbar"><p class="mhelp">This is how the scenario will look on the fan made scenarios page.</p>
+    <button id="dPrint" class="ghost" type="button">Print</button></div>
+  <article id="dPreview" class="umain hmain dpreview"></article>
+  <p class="dnext"><button type="button" data-step-go="submit">Next: send it in</button></p>
+</section>
+
+<!-- 6. Submit -->
+<section class="dstep pane" data-step-id="submit" id="submit" aria-label="Send it in">
+  <h2>Send in your scenario</h2>
+  <p>Accepted scenarios go on the <a href="scenarios.html?b=fan">fan made scenarios</a> list with your name and the date you sent it. Three steps: check the list below, download the scenario file, then email it with the button. Your email app opens with the message filled in. Attach the file and send.</p>
+  <div id="dChecks" class="dchecklist"></div>
+  <div class="dgrid">
+    <div class="field"><label class="label" for="sCredit">Credit me as</label>
+      <input id="sCredit" type="text" maxlength="60" placeholder="Name or forum name"></div>
+    <div class="field"><label class="label" for="sBgg">BoardGameGeek username (optional)</label>
+      <input id="sBgg" type="text" maxlength="40"></div>
+    <div class="field"><label class="label" for="sPlayed">Times played so far</label>
+      <input id="sPlayed" type="text" maxlength="20" placeholder="For example: 3"></div>
+  </div>
+  <div class="field"><label class="label" for="sNotes">Anything else for the editor</label>
+    <textarea id="sNotes" rows="3" maxlength="1000"></textarea></div>
+  <label class="check dconsent"><input id="sConsent" type="checkbox"> I designed this scenario myself, or have the designer's permission, and I am happy for it to be published on hsts.skirmishgames.app with credit.</label>
+  <p class="sarow">
+    <button id="sDownload" type="button">1. Download the scenario file</button>
+    <a id="sEmail" class="btn disabled" href="#submit" aria-disabled="true">2. Email my scenario</a>
+  </p>
+  <p id="sHint" class="mhelp" aria-live="polite"></p>
+  <p class="mhelp">No email app on this device? Send the file to <span id="sAddr"></span> with the scenario title in the subject.</p>
+</section>
+
+<div id="mmodal" class="mmodal" hidden>
+  <div class="mdlg" role="dialog" aria-modal="true" aria-labelledby="mmTitle">
+    <div class="mdh"><h2 id="mmTitle"></h2><button id="mmClose" class="ghost" type="button" aria-label="Close">Close</button></div>
+    <div id="mmBody" class="mdb"></div>
+    <div class="mdf"><button id="mmAdd" type="button">Add to map</button></div>
+  </div>
+</div>
+<div id="toast" class="mtoast" role="status" aria-live="polite" hidden></div>
+<img id="printimg" class="printimg" alt="Map">
+
+<footer class="foot">
+  <p>Your scenarios are saved in this browser only. Export the file to keep a copy, move it to another device, or share it with friends. Anyone can open the file here with Import file.</p>
+  <p>Community archive and tool for Heroes of Normandie. Terrain art belongs to its publisher. Fan made scenarios are not official.</p>
+</footer>
+
+<script src="data/hon-products.js?v=hts-v44"></script>
+<script src="js/collection.js?v=hts-v44"></script>
+<script src="js/nav.js?v=hts-v44"></script>
+<script src="data/maps.js?v=hts-v44"></script>
+<script src="data/hon-needs.js?v=hts-v44"></script>
+<script src="js/fanscn.js?v=hts-v44"></script>
+<script src="js/design.js?v=hts-v44"></script>
+<script src="js/maps.js?v=hts-v44"></script>
+</body>
+</html>

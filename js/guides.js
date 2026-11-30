@@ -61,7 +61,7 @@
     var h = '<nav class="scrumb" aria-label="Breadcrumb"><a href="scenarios.html?b=fan&amp;e=' + dc.id + '">All fan made scenarios</a></nav>';
     h += '<h1 class="stitle">' + esc(dc.title) + '</h1>';
     h += '<p class="smeta">' + ['Fan made, unofficial', dc.kind, dc.scn.by ? 'By ' + dc.scn.by : ''].filter(Boolean).map(esc).join(' &middot; ') + '</p>';
-    h += '<aside class="snote">Fan made by players, not published by the publisher and not official. This page was rebuilt from the author\u2019s pages, which are kept at the bottom. Where this differs from the Big Red One (V2) rules, the V2 rules win.</aside>';
+    h += '<aside class="snote">Fan made by players, not published by the publisher and not official. ' + (dc.n ? 'This page was rebuilt from the author\u2019s pages, which are kept at the bottom. ' : 'The author sent it in through the <a href="design.html">scenario designer</a>. ') + 'Where this differs from the Big Red One (V2) rules, the V2 rules win.</aside>';
     h += '<p class="htext">' + esc(dc.summary) + '</p>';
     h += F.body(dc);
     h += '<nav class="spn" aria-label="Previous and next">' + (prev ? '<a class="btn ghost" href="guides.html?d=' + prev.id + '">&larr; ' + esc(prev.title) + '</a>' : '<span></span>') + (next ? '<a class="btn ghost" href="guides.html?d=' + next.id + '">' + esc(next.title) + ' &rarr;</a>' : '<span></span>') + '</nav>';

@@ -1,6 +1,9 @@
 (function () {
   'use strict';
-  var LSK = 'hts.maps.v1';
+  /* window.HTS_MAPS_CFG lets another page (the scenario designer) reuse the map maker:
+     lsk (its own storage key), noHash, onChange(), afterStage(plane, px) to draw on top, drawOver(ctx, sq) for pictures. */
+  var CFG = window.HTS_MAPS_CFG || {};
+  var LSK = CFG.lsk || 'hts.maps.v1';
   var D = window.HTS_MAPS, CELL = D.cell;
   var BOXES = D.boxes;
   var SHORT = { bro: 'Big Red One', omaha: 'Bloody Omaha', 'caen-ecg': 'Caen: Epsom, Charnwood & Goodwood', 'caen-wj': 'Caen: Windsor & Jupiter', hos: 'Heroes of Stalingrad' };
@@ -43,7 +46,7 @@
   function strip(m) {
     return { name: m.name, cols: m.cols, rows: m.rows, items: m.items.map(function (it) { return { k: it.k, s: it.s, x: it.x, y: it.y, r: it.r }; }) };
   }
-  function autosave() { lsPut({ work: strip(S.map), zoom: S.zoom, snap: S.snap, grid: S.grid, b: S.b }); }
+  function autosave() { lsPut({ work: strip(S.map), zoom: S.zoom, snap: S.snap, grid: S.grid, b: S.b }); if (CFG.onChange) CFG.onChange(); }
   function clean(m) {
     var out = blank();
     if (!m || typeof m !== 'object') return out;
@@ -176,6 +179,7 @@
     var hadFocus = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('mp');
     planeSize();
     $('plane').innerHTML = '<div class="mgridov" aria-hidden="true"></div>' + ordered().map(itemHtml).join('');
+    if (CFG.afterStage) CFG.afterStage($('plane'), px);
     if (hadFocus && S.sel != null) { var el = elOf(S.sel); if (el) el.focus({ preventScroll: true }); }
   }
   function elOf(u) { return $('plane').querySelector('[data-u="' + u + '"]'); }
@@ -353,6 +357,7 @@
         c.save(); c.translate((it.x + d.w / 2) * sq, (it.y + d.h / 2) * sq); c.rotate(it.r * Math.PI / 2);
         c.drawImage(ims[i], -p.w * sq / 2, -p.h * sq / 2, p.w * sq, p.h * sq); c.restore();
       });
+      if (CFG.drawOver) CFG.drawOver(c, sq);
       return cv;
     });
   }
@@ -508,7 +513,7 @@
     });
     var rt;
     window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!S.zoomSet && S.tab === 'map') fit(); }, 150); });
-    window.addEventListener('hashchange', function () { loadHash(true); });
+    if (!CFG.noHash) window.addEventListener('hashchange', function () { loadHash(true); });
   }
 
   function loadHash(fromEvent) {
@@ -544,8 +549,11 @@
     setTab(window.matchMedia('(max-width:899px)').matches && !S.map.items.length ? 'pieces' : 'map');
     renderAll();
     if (OWN) OWN.onChange(renderPalette);
-    if (!loadHash(false) && !S.zoomSet) fit();
+    if ((CFG.noHash || !loadHash(false)) && !S.zoomSet) fit();
   }
   init();
-  window.HTS_MAPS_UI = { state: S, add: addPiece, undo: undo, redo: redo, warnings: warnings, encode: encode };
+  window.HTS_MAPS_UI = { state: S, add: addPiece, undo: undo, redo: redo, warnings: warnings, encode: encode, decode: decode, pieces: P, prodOf: prodOf,
+    getMap: function () { return strip(S.map); },
+    setMap: function (m, keepHistory) { if (!keepHistory) { S.undo = []; S.redo = []; } else push(); S.map = clean(m); S.sel = null; renderMap(); autosave(); fit(); },
+    render: renderStage, fit: fit, draw: draw, exportScale: exportScale, setTab: setTab, cell: CELL };
 })();

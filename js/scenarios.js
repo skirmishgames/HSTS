@@ -25,7 +25,7 @@
     var re = new RegExp('(' + toks.map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'gi');
     return function (s) { return esc(s).replace(re, '<mark>$1</mark>'); };
   }
-  function pg(e) { return S.b === 'ws' || e.sheet ? 'sheet' : isLib() ? e.pages + (e.pages === '1' ? ' page' : ' pages') : 'p.' + e.pages.replace(' to ', '-'); }
+  function pg(e) { return S.b === 'ws' || e.sheet ? 'sheet' : isLib() ? (e.pages ? e.pages + (e.pages === '1' ? ' page' : ' pages') : 'web page') : 'p.' + e.pages.replace(' to ', '-'); }
 
   // First edition (V1): built from the document library, so the scenarios published
   // on their own, in books, packs and gazettes are found from the Scenarios menu too.
@@ -50,7 +50,9 @@
       var facts = [['Edition', d.ed === 'V2' ? 'Big Red One (V2) rules' : d.ed === 'Community' ? 'Fan made, not official' : d.ed === 'Other' ? 'Heroes of Stalingrad rules (Eastern Front)' : 'First edition (V1) rules']];
       if (d.part) facts.push(['Part of', d.part.name + (d.part.n ? ', scenario ' + d.part.n + ' of ' + d.part.of : '')]);
       if (d.credit) facts.push(['Credit', d.credit]);
-      facts.push(['Length', d.n + (d.n === 1 ? ' page' : ' pages')]);
+      if (d.n) facts.push(['Length', d.n + (d.n === 1 ? ' page' : ' pages')]);
+      if (d.scn && d.scn.by) facts.push(['Author', d.scn.by]);
+      if (d.scn && d.scn.submitted && window.HTS_FANSCN) facts.push(['Submitted', window.HTS_FANSCN.longDate(d.scn.submitted)]);
       var tl = d.scn && d.scn.tiles && d.scn.tiles.length ? d.scn.tiles.join(', ') : '';
       if (d.scn) {
         if (d.scn.sides) facts.push(['Sides', d.scn.sides]);
@@ -60,7 +62,7 @@
         else if (d.scn.tilesNote) facts.push(['Map tiles', d.scn.tilesNote]);
       }
       return {
-        id: d.id, title: d.title.replace(/^Contest scenario \d+: /, ''), type: t, pages: String(d.n), date: tl ? 'Map tiles: ' + tl : d.part ? 'Part of ' + d.part.name : '',
+        id: d.id, title: d.title.replace(/^Contest scenario \d+: /, ''), type: t, pages: d.n ? String(d.n) : '', date: tl ? 'Map tiles: ' + tl : d.part ? 'Part of ' + d.part.name : '',
         summary: d.summary, facts: facts, doc: d, v1: 1,
         badge: fan ? 'Fan made' : hos ? (d.kind === 'Rules and game aids' ? 'Rules' : d.kind === 'Punchboards and tiles' ? 'Tiles' : 'Scenario') :  d.group === 'gazettes' ? 'Story' : isIntro ? 'Pack' : 'Scenario', bcls: fan ? 'c' : hos ? (d.kind === 'Rules and game aids' || d.kind === 'Punchboards and tiles' ? 'r' : 's') : isIntro || d.group === 'gazettes' ? 'r' : 's',
         text: (d.text || []).join(' '), stext: d.scn && window.HTS_FANSCN ? window.HTS_FANSCN.text(d) : ''
@@ -134,7 +136,8 @@
     $('q').value = S.q;
     var sb = BOXES.filter(function (b) { return b.id === S.b; })[0];
     if ($('subtitle') && sb) $('subtitle').textContent = 'Scenarios index, Heroes of Normandie, ' + sb.name;
-    $('srcnote').textContent = S.b === 'hos' ? 'Heroes of Stalingrad is the Eastern Front game of the same system as Heroes of Normandie, which covers the Western Front. These are its rules, scenarios, stories, punchboards and map tiles. It has its own rules. Each opens as page pictures with the text. Rules, scenarios and stories have a PDF. Punchboards and tiles are pictures only, reduced in size.' : S.b === 'fan' ? 'Fan made scenarios and campaigns, not official. Only the ones that name their map tiles or show a clear printed map are here. Most are rebuilt as web pages with the map, forces and rules, and have no PDF. The four campaigns open as page pictures with the text and have a PDF. Where a scenario differs from the Big Red One (V2) rules, the V2 rules win.' : S.b === 'v1' ? 'Every first edition scenario in the library: single scenarios, scenarios cut out of books, packs and gazettes. Each opens as page pictures with the text, and has a PDF. Where a scenario differs from the Big Red One (V2) rules, the V2 rules win.' : 'Page numbers are the printed page numbers of the ' + d.source + ' (the PDF page matches the printed number).';
+    if ($('fanCta')) $('fanCta').hidden = S.b !== 'fan';
+    $('srcnote').textContent = S.b === 'hos' ? 'Heroes of Stalingrad is the Eastern Front game of the same system as Heroes of Normandie, which covers the Western Front. These are its rules, scenarios, stories, punchboards and map tiles. It has its own rules. Each opens as page pictures with the text. Rules, scenarios and stories have a PDF. Punchboards and tiles are pictures only, reduced in size.' : S.b === 'fan' ? 'Fan made scenarios and campaigns, not official. Only the ones that name their map tiles or show a clear printed map are here. Most are rebuilt as web pages with the map, forces and rules, and have no PDF. The four campaigns open as page pictures with the text and have a PDF. Scenarios sent in through the scenario designer show the author and the date they were sent. Where a scenario differs from the Big Red One (V2) rules, the V2 rules win.' : S.b === 'v1' ? 'Every first edition scenario in the library: single scenarios, scenarios cut out of books, packs and gazettes. Each opens as page pictures with the text, and has a PDF. Where a scenario differs from the Big Red One (V2) rules, the V2 rules win.' : 'Page numbers are the printed page numbers of the ' + d.source + ' (the PDF page matches the printed number).';
     dlbar();
     document.documentElement.setAttribute('data-theme', S.theme);
     $('btnTheme').textContent = S.theme === 'dark' ? 'Light' : 'Dark';
@@ -168,7 +171,7 @@
       var pd = e.doc.pdf;
       return '<p class="sarow"><a class="btn" data-read="' + esc(e.id) + '" href="guides.html?d=' + esc(e.id) + '">' + (e.badge === 'Scenario' ? 'Read the scenario' : 'Read it') + '</a>' +
         (pd ? '<a class="btn ghost" href="' + esc(pd.href) + '" download>Download the PDF (' + esc(pd.size) + ')</a>' : '') +
-        '<span class="sameta">Page pictures with the text, ' + esc(e.pages) + (e.pages === '1' ? ' page' : ' pages') + '.</span></p>';
+        (e.pages ? '<span class="sameta">Page pictures with the text, ' + esc(e.pages) + (e.pages === '1' ? ' page' : ' pages') + '.</span>' : '<span class="sameta">Sent in through the scenario designer.</span>') + '</p>';
     }
     var f = (window.HTS_SCEN_FULL || {})['hon-' + S.b];
     if (!f || !f.entries[e.id]) return '';

@@ -680,7 +680,7 @@ function ok(c, m) { if (!c) { console.error('FAIL: ' + m); process.exitCode = 1;
   const hmerrs = []; hm.on('pageerror', e => hmerrs.push(e.message)); hm.on('console', m => { if (m.type() === 'error') hmerrs.push(m.text()); });
   await hm.goto(base + 'index.html'); await hm.waitForTimeout(300);
   ok(await hm.locator('#boxGrid .boxcard').count() === 6 && await hm.locator('#boxGrid .boxcard[href="box.html?b=wj"]').count() === 1 && await hm.locator('#boxGrid .boxcard[href="box.html?b=hos"]').count() === 1 && await hm.locator('#boxGrid .boxcard[href="box.html?b=ws"]').count() === 1 && await hm.locator('#boxGrid .boxcard[href="box.html?b=hon1"]').count() === 1 && await hm.locator('.hero-link[href="box.html?b=bro"]').count() === 1, 'landing: Big Red One as the main box, three battle packs, War Stories, Heroes of Stalingrad and the first edition as option tiles');
-  ok(await hm.locator('.gocard').count() === 13, 'landing: thirteen shortcuts (Films and TV added)');
+  ok(await hm.locator('.gocard').count() === 14, 'landing: fourteen shortcuts (scenario designer added)');
   await hm.waitForFunction(() => Array.from(document.querySelectorAll('.boxcard img, .hero-art')).every(i => i.complete && i.naturalWidth > 0), null, { timeout: 8000 }).catch(() => {});
   ok((await hm.locator('.boxcard img').evaluateAll(a => a.every(i => i.complete && i.naturalWidth > 0))) && (await hm.locator('.hero-art').evaluate(i => i.complete && i.naturalWidth > 0)), 'landing: box art loads');
   ok(await hm.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), 'landing: no sideways scroll on a phone');
@@ -1476,6 +1476,63 @@ function ok(c, m) { if (!c) { console.error('FAIL: ' + m); process.exitCode = 1;
     }
     ok(fperrs.length === 0, 'scenario filters: no console errors ' + fperrs.join('|'));
     await fp.close();
+  }
+  // scenario designer
+  {
+    const base = url.replace('builder.html', '');
+    const dp = await b.newPage({ viewport: { width: 1280, height: 950 }, acceptDownloads: true }), derr = [];
+    dp.on('pageerror', e => derr.push(e.message)); dp.on('console', m => { if (m.type() === 'error') derr.push(m.text()); });
+    await dp.goto(base + 'design.html'); await dp.waitForTimeout(400);
+    ok(await dp.locator('.dsteps [data-step-go]').count() === 6 && await dp.locator('.dstep[data-step-id="details"]').isVisible(), 'designer: six steps, opens on Details');
+    await dp.fill('#fTitle', 'Smoke bridge'); await dp.fill('#fBy', 'Smoke Author'); await dp.fill('#fTurns', '6'); await dp.fill('#fSummary', 'A test scenario.');
+    await dp.click('.dsteps [data-step-go="map"]'); await dp.waitForTimeout(200);
+    const bk = await dp.evaluate(() => Object.keys(HTS_MAPS_UI.pieces).filter(k => HTS_MAPS_UI.pieces[k].kind === 'board').slice(0, 2));
+    for (const k of bk) await dp.evaluate(k => HTS_MAPS_UI.add(k), k);
+    await dp.selectOption('#msize', '2x1');
+    await dp.click('[data-layer="marks"]'); await dp.click('[data-zone="red"]'); await dp.fill('[data-ml="0"]', 'US deployment'); await dp.click('[data-mark="obj"]');
+    ok(await dp.locator('#plane .dz').count() === 1 && await dp.locator('#plane .dob').count() === 1 && await dp.locator('#plane .dzl').innerText() === 'US deployment', 'designer: a named zone and an objective show on the map');
+    await dp.locator('.dz').scrollIntoViewIfNeeded();
+    const zb = await dp.locator('.dz').boundingBox(), x0 = await dp.evaluate(() => HTS_DESIGN.state.d.marks[0].x);
+    await dp.mouse.move(zb.x + 20, zb.y + 20); await dp.mouse.down(); await dp.mouse.move(zb.x + 20 - 130, zb.y + 20, { steps: 5 }); await dp.mouse.up();
+    ok(await dp.evaluate(() => HTS_DESIGN.state.d.marks[0].x) < x0, 'designer: a zone can be dragged');
+    await dp.click('[data-layer="terrain"]');
+    ok(await dp.locator('.dz').evaluate(e => getComputedStyle(e).pointerEvents) === 'none', 'designer: zones let clicks through when editing terrain');
+    ok(await dp.evaluate(() => localStorage.getItem('hts.maps.v1')) === null, 'designer: keeps its map apart from the map maker');
+    await dp.click('.dsteps [data-step-go="forces"]');
+    const link = base + 'builder.html#b=' + Buffer.from(JSON.stringify({ n: 'us', l: 250, nm: 'T', a: [['rifle_platoon_1id_18c', []]] })).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    await dp.fill('[data-flink="0"]', link); await dp.press('[data-flink="0"]', 'Tab'); await dp.waitForTimeout(150);
+    ok(await dp.locator('.darmy a[href^="builder.html#b="]').count() === 1, 'designer: a pasted builder link attaches an army');
+    await dp.fill('[data-fi="0"] [data-ff="text"]', 'Rifles.'); await dp.fill('[data-fi="1"] [data-ff="text"]', 'Grenadiers.');
+    await dp.click('.dsteps [data-step-go="rules"]'); await dp.fill('#fWin', 'Hold the bridge.\n\n- One point per objective\n- Ties go to the defender');
+    await dp.click('.dsteps [data-step-go="preview"]'); await dp.waitForTimeout(1200);
+    const pv = await dp.locator('#dPreview').innerText();
+    ok(/Smoke bridge/.test(pv) && /Smoke Author/.test(pv) && /American against German/.test(pv) && /6 turns/.test(pv) && await dp.locator('#dPreview .scn-map img').evaluate(i => i.naturalWidth > 500) && await dp.locator('#dPreview ul li').count() >= 2, 'designer: preview shows title, author, sides, turns, the map picture and bullet lists');
+    ok(await dp.locator('#dPreview a[href^="builder.html#b="]').count() === 1 && /US deployment/.test(pv), 'designer: preview has the army button and the zone in the map caption');
+    await dp.click('.dsteps [data-step-go="submit"]');
+    ok(await dp.locator('#sEmail').getAttribute('aria-disabled') === 'true', 'designer: email button is off until the consent box is ticked');
+    await dp.check('#sConsent');
+    const [dl] = await Promise.all([dp.waitForEvent('download'), dp.click('#sDownload')]);
+    const file = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
+    ok(dl.suggestedFilename() === 'smoke-bridge.hts-scenario.json' && file.format === 'hts-scenario' && /^\d{4}-\d{2}-\d{2}$/.test(file.submitted) && file.marks.length === 2 && file.map.items.length === 2, 'designer: the downloaded file has the date sent, the map and the marks');
+    const mail = decodeURIComponent(await dp.locator('#sEmail').getAttribute('href'));
+    ok(/^mailto:skirmishgames\.app@gmail\.com\?subject=HSTS fan scenario: Smoke bridge/.test(mail) && mail.includes('Credit me as: Smoke Author') && mail.includes('Date sent: ' + file.submitted), 'designer: the email is addressed and filled in with title, author and date');
+    await dp.evaluate(() => { window.confirm = () => true; }); await dp.click('#dNew');
+    ok(await dp.evaluate(() => HTS_DESIGN.state.d.title) === '', 'designer: New scenario clears it');
+    await dp.setInputFiles('#dImport', { name: 'x.hts-scenario.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) }); await dp.waitForTimeout(300);
+    ok(await dp.evaluate(() => HTS_DESIGN.state.d.title) === 'Smoke bridge' && await dp.evaluate(() => HTS_DESIGN.state.d.map.items.length) === 2 && await dp.evaluate(() => HTS_DESIGN.state.d.forces[0].army.tiles.length) === 1, 'designer: Import file brings back title, map and army');
+    await dp.reload(); await dp.waitForTimeout(400);
+    ok(await dp.evaluate(() => HTS_DESIGN.state.d.title) === 'Smoke bridge', 'designer: work survives a reload');
+    await dp.setViewportSize({ width: 390, height: 844 });
+    for (const st of ['details', 'map', 'forces', 'preview', 'submit']) {
+      await dp.evaluate(s => HTS_DESIGN.go(s), st); await dp.waitForTimeout(st === 'preview' ? 800 : 150);
+      ok(await dp.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), 'designer: no sideways scroll at 390px on ' + st);
+    }
+    ok(derr.length === 0, 'designer: no console errors ' + derr.join('|'));
+    await dp.goto(base + 'scenarios.html?b=fan'); await dp.waitForTimeout(300);
+    ok(await dp.locator('#fanCta a[href="design.html"]').isVisible(), 'scenarios: fan made list invites people to design and send in a scenario');
+    await dp.goto(base + 'scenarios.html?b=bro'); await dp.waitForTimeout(300);
+    ok(await dp.locator('#fanCta').isHidden(), 'scenarios: the invitation shows only on the fan made list');
+    await dp.close();
   }
   // trackers
   const cp = require('child_process');

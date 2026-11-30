@@ -3,7 +3,7 @@
   /* Groups the header links into three menus: Play, Reference and Archive.
      The plain links stay in the html, so the header still works without this script. */
   var GROUPS = [
-    { id: 'play', name: 'Play', pages: ['builder.html', 'maps.html', 'scenarios.html'] },
+    { id: 'play', name: 'Play', pages: ['builder.html', 'maps.html', 'scenarios.html', 'design.html'] },
     { id: 'ref', name: 'Reference', pages: ['units.html', 'heroes.html', 'cards.html', 'tokens.html', 'icons.html', 'rules.html'] },
     { id: 'arc', name: 'Archive', pages: ['expansions.html', 'guides.html', 'history.html', 'films.html'] }
   ];
